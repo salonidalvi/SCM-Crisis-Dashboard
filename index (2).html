@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crisis Dashboard — Golden Harvest SCM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F0F1F3;
+    --bg2: #E8E9EC;
+    --bg3: #DCDEE2;
+    --surface: #FAFAFA;
+    --border: #E0E2E6;
+    --border2: #C8CAD0;
+    --text-primary: #16181C;
+    --text-secondary: #52565E;
+    --text-muted: #8C919A;
+    --accent: #3D7A5C;
+    --accent-light: #E8F2EC;
+    --accent-mid: #C2DDD0;
+    --danger: #C04A3A;
+    --danger-light: #FAEAE8;
+    --warning: #B06A20;
+    --warning-light: #FBF0E4;
+    --neutral: #4A6880;
+    --neutral-light: #E8EFF4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-primary);
+    min-height: 100vh;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  /* ── Topbar ── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .logo {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 17px;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 400;
+    letter-spacing: 0.1px;
+    transition: color 0.15s;
+  }
+
+  .nav-links a.active {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .crisis-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--danger-light);
+    border: 1px solid #EAC0BB;
+    color: var(--danger);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    vertical-align: middle;
+    margin-left: 10px;
+    position: relative;
+    top: -2px;
+  }
+
+  .crisis-badge-dot {
+    width: 5px;
+    height: 5px;
+    background: var(--danger);
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    background: var(--bg3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    border: 1px solid var(--border2);
+  }
+
+  /* ── Layout ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 220px 1fr 300px;
+    min-height: calc(100vh - 52px);
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+  }
+
+  .sidebar-section {
+    margin-bottom: 28px;
+  }
+
+  .sidebar-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0 20px;
+    margin-bottom: 6px;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+
+  .sidebar-item:hover {
+    background: var(--bg);
+    color: var(--text-primary);
+  }
+
+  .sidebar-item.active {
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 500;
+    border-left: 2px solid var(--accent);
+  }
+
+  .sidebar-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.6;
+    flex-shrink: 0;
+  }
+
+  .sidebar-item.active .sidebar-icon { opacity: 1; }
+
+  .sidebar-count {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 600;
+    background: var(--danger-light);
+    color: var(--danger);
+    padding: 1px 6px;
+    border-radius: 10px;
+  }
+
+  /* ── Main content ── */
+  .main {
+    padding: 28px 32px;
+    overflow-y: auto;
+  }
+
+  /* ── Page header ── */
+  .page-header {
+    margin-bottom: 24px;
+  }
+
+  .breadcrumb {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .breadcrumb span { color: var(--text-muted); }
+
+  .page-title {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 24px;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+    margin-bottom: 4px;
+  }
+
+  .page-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .page-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* ── KPI row ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--border);
+    border-radius: 10px 10px 0 0;
+  }
+
+  .kpi-card.danger::before { background: var(--danger); }
+  .kpi-card.warning::before { background: #E8A050; }
+  .kpi-card.ok::before { background: var(--accent); }
+  .kpi-card.neutral::before { background: var(--neutral); }
+
+  .kpi-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 8px;
+  }
+
+  .kpi-value {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 32px;
+    color: var(--text-primary);
+    letter-spacing: -0.5px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .kpi-value.danger { color: var(--danger); }
+  .kpi-value.warning { color: var(--warning); }
+  .kpi-value.ok { color: var(--accent); }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .kpi-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 6px;
+  }
+
+  .kpi-tag.danger { background: var(--danger-light); color: var(--danger); }
+  .kpi-tag.warning { background: var(--warning-light); color: var(--warning); }
+  .kpi-tag.ok { background: var(--accent-light); color: var(--accent); }
+  .kpi-tag.neutral { background: var(--neutral-light); color: var(--neutral); }
+
+  /* ── Two column content ── */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: 0.1px;
+  }
+
+  .card-action {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .card-body {
+    padding: 16px 20px;
+  }
+
+  /* ── Crisis timeline ── */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .timeline-item:last-child { border-bottom: none; }
+
+  .timeline-dot-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 3px;
+  }
+
+  .timeline-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .timeline-dot.danger { background: var(--danger); }
+  .timeline-dot.warning { background: #E8A050; }
+  .timeline-dot.ok { background: var(--accent); }
+  .timeline-dot.muted { background: var(--border2); }
+
+  .timeline-line {
+    width: 1px;
+    flex: 1;
+    background: var(--border);
+    margin-top: 4px;
+  }
+
+  .timeline-content { flex: 1; }
+
+  .timeline-time {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 2px;
+    letter-spacing: 0.3px;
+  }
+
+  .timeline-text {
+    font-size: 12.5px;
+    color: var(--text-primary);
+    line-height: 1.4;
+    margin-bottom: 2px;
+  }
+
+  .timeline-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* ── Zone allocation ── */
+  .zone-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .zone-item {}
+
+  .zone-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .zone-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .zone-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .zone-days {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .zone-status {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .zone-status.critical { background: var(--danger-light); color: var(--danger); }
+  .zone-status.at-risk { background: var(--warning-light); color: var(--warning); }
+  .zone-status.stable { background: var(--accent-light); color: var(--accent); }
+
+  .zone-bar-bg {
+    height: 6px;
+    background: var(--bg3);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+
+  .zone-bar {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .zone-bar.danger { background: var(--danger); }
+  .zone-bar.warning { background: #E8A050; }
+  .zone-bar.ok { background: var(--accent); }
+
+  .zone-numbers {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .zone-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0 0;
+  }
+
+  /* ── Allocation decision box ── */
+  .decision-box {
+    background: var(--warning-light);
+    border: 1px solid #E8C090;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 16px;
+  }
+
+  .decision-box-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--warning);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .decision-box-text {
+    font-size: 12px;
+    color: #7A4A18;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .decision-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.1px;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: #2d6048; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border2);
+  }
+
+  .btn-ghost:hover { background: var(--bg2); }
+
+  /* ── Action tracker ── */
+  .action-tracker { margin-bottom: 16px; }
+
+  .action-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .action-table th {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    text-align: left;
+    padding: 10px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .action-table td {
+    padding: 12px 16px;
+    font-size: 12.5px;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .action-table tr:last-child td { border-bottom: none; }
+
+  .action-table tr:hover td { background: var(--bg); }
+
+  .owner-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .owner-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--bg3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    border: 1px solid var(--border2);
+  }
+
+  .action-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  .action-status.done { background: var(--accent-light); color: var(--accent); }
+  .action-status.in-progress { background: var(--warning-light); color: var(--warning); }
+  .action-status.pending { background: var(--neutral-light); color: var(--neutral); }
+  .action-status.blocked { background: var(--danger-light); color: var(--danger); }
+
+  .action-status-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .priority-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .priority-tag.high { background: var(--danger-light); color: var(--danger); }
+  .priority-tag.medium { background: var(--warning-light); color: var(--warning); }
+  .priority-tag.low { background: var(--neutral-light); color: var(--neutral); }
+
+  /* ── Right panel ── */
+  .right-panel {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 24px 20px;
+    overflow-y: auto;
+  }
+
+  .panel-section {
+    margin-bottom: 28px;
+  }
+
+  .panel-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 12px;
+  }
+
+  /* Stock countdown */
+  .stock-countdown {
+    background: var(--danger-light);
+    border: 1px solid #EAC0BB;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .countdown-value {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 42px;
+    color: var(--danger);
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+
+  .countdown-label {
+    font-size: 11px;
+    color: var(--danger);
+    font-weight: 500;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .countdown-sub {
+    font-size: 11px;
+    color: #9A5A52;
+    margin-top: 6px;
+  }
+
+  /* Distributor cards */
+  .distributor-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .distributor-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .distributor-card:hover { border-color: var(--border2); background: var(--bg); }
+
+  .distributor-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .dist-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .dist-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .dist-revenue {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .dist-bar-bg {
+    height: 4px;
+    background: var(--bg3);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 5px;
+  }
+
+  .dist-bar { height: 100%; border-radius: 2px; }
+  .dist-bar.c1 { background: var(--danger); }
+  .dist-bar.c2 { background: #E8A050; }
+  .dist-bar.c3 { background: var(--accent); }
+
+  .dist-meta {
+    font-size: 10px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Escalation button */
+  .escalate-btn {
+    width: 100%;
+    padding: 10px;
+    background: var(--danger-light);
+    border: 1px solid #EAC0BB;
+    border-radius: 8px;
+    color: var(--danger);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    text-align: center;
+    letter-spacing: 0.2px;
+    transition: all 0.15s;
+  }
+
+  .escalate-btn:hover { background: #F5D5D0; }
+
+  /* Recent activity */
+  .activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .activity-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .activity-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bg3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+
+  .activity-content {}
+
+  .activity-text {
+    font-size: 11.5px;
+    color: var(--text-primary);
+    line-height: 1.4;
+    margin-bottom: 2px;
+  }
+
+  .activity-text strong { font-weight: 600; }
+
+  .activity-time {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  /* Animations */
+  .fade-in {
+    animation: fadeIn 0.3s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card { animation: fadeIn 0.3s ease forwards; }
+  .kpi-card:nth-child(1) { animation-delay: 0.05s; }
+  .kpi-card:nth-child(2) { animation-delay: 0.1s; }
+  .kpi-card:nth-child(3) { animation-delay: 0.15s; }
+  .kpi-card:nth-child(4) { animation-delay: 0.2s; }
+
+  /* ── Responsive ── */
+
+  /* Large desktop: hide right panel sidebar at 1280px */
+  @media (max-width: 1280px) {
+    .layout {
+      grid-template-columns: 200px 1fr 260px;
+    }
+    .right-panel { padding: 20px 16px; }
+  }
+
+  /* Tablet landscape: collapse right panel below main */
+  @media (max-width: 1024px) {
+    .layout {
+      grid-template-columns: 200px 1fr;
+      grid-template-rows: auto auto;
+    }
+    .right-panel {
+      grid-column: 2;
+      grid-row: 2;
+      border-left: none;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0 24px;
+      padding: 20px 24px;
+    }
+    .panel-section { margin-bottom: 20px; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .content-grid { grid-template-columns: 1fr; }
+    .action-table th:nth-child(6),
+    .action-table td:nth-child(6) { display: none; }
+  }
+
+  /* Tablet portrait: collapse sidebar too */
+  @media (max-width: 768px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .sidebar {
+      display: none;
+    }
+    .right-panel {
+      grid-column: 1;
+      grid-template-columns: 1fr;
+      padding: 16px;
+    }
+    .topbar { padding: 0 16px; }
+    .nav-links { display: none; }
+    .main { padding: 20px 16px; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .page-title { font-size: 20px; }
+    .page-meta { flex-direction: column; gap: 4px; align-items: flex-start; }
+    .action-table th:nth-child(5),
+    .action-table td:nth-child(5),
+    .action-table th:nth-child(6),
+    .action-table td:nth-child(6) { display: none; }
+  }
+
+  /* Mobile */
+  @media (max-width: 480px) {
+    .kpi-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi-value { font-size: 26px; }
+    .kpi-card { padding: 14px 14px; }
+    .content-grid { gap: 12px; }
+    .card-body { padding: 12px 14px; }
+    .card-header { padding: 12px 14px; }
+    .page-title { font-size: 18px; }
+    .crisis-badge { font-size: 9px; padding: 2px 7px; }
+    .action-table th:nth-child(3),
+    .action-table td:nth-child(3),
+    .action-table th:nth-child(5),
+    .action-table td:nth-child(5),
+    .action-table th:nth-child(6),
+    .action-table td:nth-child(6) { display: none; }
+    .owner-chip span { display: none; }
+    .decision-actions { flex-direction: column; }
+    .btn { width: 100%; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      Golden Harvest SCM
+    </div>
+    <ul class="nav-links">
+      <li><a href="#">Overview</a></li>
+      <li><a href="#" class="active">Crisis Command</a></li>
+      <li><a href="#">Inventory</a></li>
+      <li><a href="#">Distributors</a></li>
+      <li><a href="#">Reports</a></li>
+    </ul>
+  </div>
+  <div class="topbar-right">
+    <div class="avatar">MK</div>
+  </div>
+</div>
+
+<!-- Layout -->
+<div class="layout">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Crisis</div>
+      <div class="sidebar-item active">
+        <svg class="sidebar-icon" viewBox="0 0 16 16" fill="none">
+          <rect x="1" y="1" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M4 8h8M4 5h5M4 11h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        Crisis Overview
+        <span class="sidebar-count">!</span>
+      </div>
+      <div class="sidebar-item">
+        <svg class="sidebar-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M8 5v3.5l2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        Action Tracker
+        <span class="sidebar-count">4</span>
+      </div>
+      <div class="sidebar-item">
+        <svg class="sidebar-icon" viewBox="0 0 16 16" fill="none">
+          <path d="M2 12L6 7l3 3 2.5-4L14 10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Stock Allocation
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Operations</div>
+      <div class="sidebar-item">
+        <svg class="sidebar-icon" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="4" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1" stroke="currentColor" stroke-width="1.2"/>
+        </svg>
+        Plant Status
+      </div>
+      <div class="sidebar-item">
+        <svg class="sidebar-icon" viewBox="0 0 16 16" fill="none">
+          <path d="M2 13V6l6-4 6 4v7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="5.5" y="8" width="5" height="5" rx="0.5" stroke="currentColor" stroke-width="1.2"/>
+        </svg>
+        Distributors
+      </div>
+      <div class="sidebar-item">
+        <svg class="sidebar-icon" viewBox="0 0 16 16" fill="none">
+          <path d="M1 13l4-4 3 3 4-5 3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Demand Forecast
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Comms</div>
+      <div class="sidebar-item">
+        <svg class="sidebar-icon" viewBox="0 0 16 16" fill="none">
+          <path d="M14 10a2 2 0 01-2 2H5l-3 3V4a2 2 0 012-2h8a2 2 0 012 2v6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+        </svg>
+        Messages
+        <span class="sidebar-count">3</span>
+      </div>
+      <div class="sidebar-item">
+        <svg class="sidebar-icon" viewBox="0 0 16 16" fill="none">
+          <path d="M8 2v2M8 12v2M2 8h2M12 8h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.2"/>
+        </svg>
+        Escalation Log
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Page header -->
+    <div class="page-header">
+      <div class="breadcrumb">
+        <span>Crisis Command</span>
+        <span>›</span>
+        <span style="color: var(--text-primary);">Overview</span>
+      </div>
+      <div class="page-title">Machine Breakdown — Chakan Plant <span class="crisis-badge"><div class="crisis-badge-dot"></div>Active Crisis</span></div>
+      <div class="page-meta">
+        <div class="page-meta-item">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <span>Declared 9:00 AM today · 3h 24m ago</span>
+        </div>
+        <div class="page-meta-item">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 13V6l6-4 6 4v7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <span>Edible oil filling machine · Sunflower Oil line</span>
+        </div>
+        <div class="page-meta-item">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2v2M8 12v2M2 8h2M12 8h2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.3"/></svg>
+          <span>Owner — Mukul Kamath, SCM</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI row -->
+    <div class="kpi-row">
+      <div class="kpi-card danger">
+        <div class="kpi-label">Stock Remaining</div>
+        <div class="kpi-value danger">5</div>
+        <div class="kpi-sub">days of inventory left</div>
+        <div class="kpi-tag danger">Critical threshold</div>
+      </div>
+      <div class="kpi-card warning">
+        <div class="kpi-label">Repair ETA</div>
+        <div class="kpi-value warning">72h</div>
+        <div class="kpi-sub">estimated by plant team</div>
+        <div class="kpi-tag warning">Under review</div>
+      </div>
+      <div class="kpi-card neutral">
+        <div class="kpi-label">Distributors Affected</div>
+        <div class="kpi-value" style="color: var(--neutral);">3</div>
+        <div class="kpi-sub">West · Central · North</div>
+        <div class="kpi-tag neutral">Awaiting allocation</div>
+      </div>
+      <div class="kpi-card ok">
+        <div class="kpi-label">Actions Completed</div>
+        <div class="kpi-value ok">2 / 6</div>
+        <div class="kpi-sub">tasks resolved so far</div>
+        <div class="kpi-tag ok">In progress</div>
+      </div>
+    </div>
+
+    <!-- Content grid -->
+    <div class="content-grid">
+
+      <!-- Crisis timeline -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Crisis Timeline</div>
+          <a class="card-action" href="#">View full log →</a>
+        </div>
+        <div class="card-body">
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot-col">
+                <div class="timeline-dot danger"></div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="timeline-content">
+                <div class="timeline-time">9:00 AM</div>
+                <div class="timeline-text">Machine breakdown reported by plant manager</div>
+                <div class="timeline-sub">Edible oil filling machine, Chakan site</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot-col">
+                <div class="timeline-dot warning"></div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="timeline-content">
+                <div class="timeline-time">9:18 AM</div>
+                <div class="timeline-text">Crisis declared — Mukul Kamath takes ownership</div>
+                <div class="timeline-sub">5 days stock available across all zones</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot-col">
+                <div class="timeline-dot warning"></div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="timeline-content">
+                <div class="timeline-time">9:45 AM</div>
+                <div class="timeline-text">Stock audit initiated across all 3 zones</div>
+                <div class="timeline-sub">West confirmed · Central pending · North pending</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot-col">
+                <div class="timeline-dot warning"></div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="timeline-content">
+                <div class="timeline-time">10:30 AM</div>
+                <div class="timeline-text">Repair team dispatched to assess filling machine</div>
+                <div class="timeline-sub">ETA for repair assessment: 72 hours</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot-col">
+                <div class="timeline-dot muted"></div>
+              </div>
+              <div class="timeline-content">
+                <div class="timeline-time">Now — 12:24 PM</div>
+                <div class="timeline-text" style="color: var(--text-muted); font-style: italic;">Awaiting zone allocation decision</div>
+                <div class="timeline-sub">Which distributor to deprioritise?</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zone allocation -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Zone Stock Status</div>
+          <a class="card-action" href="#">Allocate →</a>
+        </div>
+        <div class="card-body">
+          <div class="zone-list">
+            <div class="zone-item">
+              <div class="zone-header">
+                <div class="zone-name">West Zone</div>
+                <div class="zone-meta">
+                  <div class="zone-days">2.1 days left</div>
+                  <div class="zone-status critical">Critical</div>
+                </div>
+              </div>
+              <div class="zone-bar-bg">
+                <div class="zone-bar danger" style="width: 28%;"></div>
+              </div>
+              <div class="zone-numbers">
+                <span>1,240 units remaining</span>
+                <span>₹38L revenue at risk</span>
+              </div>
+              <div class="zone-divider"></div>
+            </div>
+            <div class="zone-item">
+              <div class="zone-header">
+                <div class="zone-name">Central Zone</div>
+                <div class="zone-meta">
+                  <div class="zone-days">3.8 days left</div>
+                  <div class="zone-status at-risk">At Risk</div>
+                </div>
+              </div>
+              <div class="zone-bar-bg">
+                <div class="zone-bar warning" style="width: 52%;"></div>
+              </div>
+              <div class="zone-numbers">
+                <span>2,860 units remaining</span>
+                <span>₹22L revenue at risk</span>
+              </div>
+              <div class="zone-divider"></div>
+            </div>
+            <div class="zone-item">
+              <div class="zone-header">
+                <div class="zone-name">North Zone</div>
+                <div class="zone-meta">
+                  <div class="zone-days">5.2 days left</div>
+                  <div class="zone-status stable">Stable</div>
+                </div>
+              </div>
+              <div class="zone-bar-bg">
+                <div class="zone-bar ok" style="width: 74%;"></div>
+              </div>
+              <div class="zone-numbers">
+                <span>4,100 units remaining</span>
+                <span>₹14L revenue at risk</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="decision-box">
+            <div class="decision-box-title">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2L9.8 6.2H14L10.6 8.8 11.8 13 8 10.4 4.2 13 5.4 8.8 2 6.2H6.2L8 2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+              Decision required
+            </div>
+            <div class="decision-box-text">West Zone hits stockout in ~2 days. Recommend redirecting 800 units from North Zone to West to prevent a service break. Central Zone can sustain through repair ETA.</div>
+            <div class="decision-actions">
+              <button class="btn btn-primary">Approve reallocation</button>
+              <button class="btn btn-ghost">Adjust manually</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action tracker -->
+    <div class="card action-tracker">
+      <div class="card-header">
+        <div class="card-title">Action Tracker</div>
+        <a class="card-action" href="#">+ Add action</a>
+      </div>
+      <table class="action-table">
+        <thead>
+          <tr>
+            <th style="width:36%;">Action</th>
+            <th style="width:14%;">Owner</th>
+            <th style="width:12%;">Priority</th>
+            <th style="width:14%;">Status</th>
+            <th style="width:12%;">Due</th>
+            <th style="width:12%;">Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Confirm machine repair ETA with maintenance team</td>
+            <td>
+              <div class="owner-chip">
+                <div class="owner-avatar">MK</div>
+                <span style="font-size:11px;">Mukul K.</span>
+              </div>
+            </td>
+            <td><span class="priority-tag high">High</span></td>
+            <td><span class="action-status done"><div class="action-status-dot"></div>Done</span></td>
+            <td style="font-size:11px; color: var(--text-muted);">10:00 AM</td>
+            <td style="font-size:11px; color: var(--text-muted);">10:28 AM</td>
+          </tr>
+          <tr>
+            <td>Complete stock audit — Central &amp; North zones</td>
+            <td>
+              <div class="owner-chip">
+                <div class="owner-avatar">RN</div>
+                <span style="font-size:11px;">Ravi N.</span>
+              </div>
+            </td>
+            <td><span class="priority-tag high">High</span></td>
+            <td><span class="action-status done"><div class="action-status-dot"></div>Done</span></td>
+            <td style="font-size:11px; color: var(--text-muted);">11:00 AM</td>
+            <td style="font-size:11px; color: var(--text-muted);">11:42 AM</td>
+          </tr>
+          <tr>
+            <td>Finalise stock reallocation — West Zone priority</td>
+            <td>
+              <div class="owner-chip">
+                <div class="owner-avatar">MK</div>
+                <span style="font-size:11px;">Mukul K.</span>
+              </div>
+            </td>
+            <td><span class="priority-tag high">High</span></td>
+            <td><span class="action-status in-progress"><div class="action-status-dot"></div>In progress</span></td>
+            <td style="font-size:11px; color: var(--danger);">1:00 PM</td>
+            <td style="font-size:11px; color: var(--text-muted);">12:10 PM</td>
+          </tr>
+          <tr>
+            <td>Notify West Zone distributor of incoming reallocation</td>
+            <td>
+              <div class="owner-chip">
+                <div class="owner-avatar">PS</div>
+                <span style="font-size:11px;">Priya S.</span>
+              </div>
+            </td>
+            <td><span class="priority-tag high">High</span></td>
+            <td><span class="action-status pending"><div class="action-status-dot"></div>Pending</span></td>
+            <td style="font-size:11px; color: var(--danger);">2:00 PM</td>
+            <td style="font-size:11px; color: var(--text-muted);">—</td>
+          </tr>
+          <tr>
+            <td>Explore alternate production site for partial output</td>
+            <td>
+              <div class="owner-chip">
+                <div class="owner-avatar">MK</div>
+                <span style="font-size:11px;">Mukul K.</span>
+              </div>
+            </td>
+            <td><span class="priority-tag medium">Medium</span></td>
+            <td><span class="action-status pending"><div class="action-status-dot"></div>Pending</span></td>
+            <td style="font-size:11px; color: var(--text-muted);">Tomorrow</td>
+            <td style="font-size:11px; color: var(--text-muted);">—</td>
+          </tr>
+          <tr>
+            <td>Brief leadership on crisis status and recovery timeline</td>
+            <td>
+              <div class="owner-chip">
+                <div class="owner-avatar">MK</div>
+                <span style="font-size:11px;">Mukul K.</span>
+              </div>
+            </td>
+            <td><span class="priority-tag medium">Medium</span></td>
+            <td><span class="action-status blocked"><div class="action-status-dot"></div>Blocked</span></td>
+            <td style="font-size:11px; color: var(--text-muted);">EOD</td>
+            <td style="font-size:11px; color: var(--text-muted);">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- Right panel -->
+  <div class="right-panel">
+
+    <!-- Stock countdown -->
+    <div class="panel-section">
+      <div class="panel-section-title">Stock Countdown</div>
+      <div class="stock-countdown">
+        <div class="countdown-value">5</div>
+        <div class="countdown-label">Days remaining</div>
+        <div class="countdown-sub">Stockout by March 23 if<br>no action is taken</div>
+      </div>
+    </div>
+
+    <!-- Distributors -->
+    <div class="panel-section">
+      <div class="panel-section-title">Distributors</div>
+      <div class="distributor-list">
+        <div class="distributor-card">
+          <div class="dist-header">
+            <div class="dist-name">West Zone</div>
+            <div class="dist-revenue">₹38L at risk</div>
+          </div>
+          <div class="dist-bar-bg">
+            <div class="dist-bar c1" style="width:28%;"></div>
+          </div>
+          <div class="dist-meta">
+            <span>1,240 units · 2.1 days</span>
+            <span style="color: var(--danger); font-weight:600;">Critical</span>
+          </div>
+        </div>
+        <div class="distributor-card">
+          <div class="dist-header">
+            <div class="dist-name">Central Zone</div>
+            <div class="dist-revenue">₹22L at risk</div>
+          </div>
+          <div class="dist-bar-bg">
+            <div class="dist-bar c2" style="width:52%;"></div>
+          </div>
+          <div class="dist-meta">
+            <span>2,860 units · 3.8 days</span>
+            <span style="color: var(--warning); font-weight:600;">At risk</span>
+          </div>
+        </div>
+        <div class="distributor-card selected">
+          <div class="dist-header">
+            <div class="dist-name">North Zone</div>
+            <div class="dist-revenue">₹14L at risk</div>
+          </div>
+          <div class="dist-bar-bg">
+            <div class="dist-bar c3" style="width:74%;"></div>
+          </div>
+          <div class="dist-meta">
+            <span>4,100 units · 5.2 days</span>
+            <span style="color: var(--accent); font-weight:600;">Stable</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Escalation -->
+    <div class="panel-section">
+      <div class="panel-section-title">Escalation</div>
+      <button class="escalate-btn">↑ Escalate to Leadership</button>
+      <div style="font-size:10px; color: var(--text-muted); margin-top:8px; text-align:center;">Will auto-generate a crisis summary<br>for leadership review</div>
+    </div>
+
+    <!-- Recent activity -->
+    <div class="panel-section">
+      <div class="panel-section-title">Recent Activity</div>
+      <div class="activity-list">
+        <div class="activity-item">
+          <div class="activity-avatar">RN</div>
+          <div class="activity-content">
+            <div class="activity-text"><strong>Ravi N.</strong> completed stock audit for Central Zone</div>
+            <div class="activity-time">11:42 AM</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-avatar">MK</div>
+          <div class="activity-content">
+            <div class="activity-text"><strong>Mukul K.</strong> updated repair ETA to 72 hours</div>
+            <div class="activity-time">10:28 AM</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-avatar">PS</div>
+          <div class="activity-content">
+            <div class="activity-text"><strong>Priya S.</strong> assigned to West Zone distributor comms</div>
+            <div class="activity-time">10:05 AM</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-avatar">MK</div>
+          <div class="activity-content">
+            <div class="activity-text"><strong>Mukul K.</strong> declared crisis and took ownership</div>
+            <div class="activity-time">9:18 AM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
